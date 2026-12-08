@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PAWS Barcode Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f1;
+      color: #303a35;
+      padding: 20px;
+      max-width: 520px;
+      margin: auto;
+    }
+    h2 { color: #526b5c; }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      background: #526b5c;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      font-size: 16px;
+    }
+    #reader { margin-top: 18px; }
+    #message { margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+<h2>PAWS Inventory Scanner</h2>
+<p>Scan an inventory barcode to open the inventory record.</p>
+
+<div id="reader"></div>
+
+<input id="barcode" placeholder="Or enter barcode manually">
+
+<button onclick="openInventory()">Open Inventory Item</button>
+
+<p id="message"></p>
+
+<script>
+const inventoryURL =
+"https://script.google.com/a/macros/pawshumane.org/s/AKfycbz8ggatGpnftrYfzYRra_YpZYSisN51K0Jmi95yLH9brqr1BUvj3gHVD5KjpQmoYxt9vw/exec";
+
+let scanner;
+
+function openInventory() {
+  const code = document.getElementById("barcode").value.trim();
+
+  if (!code) {
+    document.getElementById("message").textContent =
+      "Please scan or enter a barcode.";
+    return;
+  }
+
+  window.location.href =
+    inventoryURL + "?barcode=" + encodeURIComponent(code);
+}
+
+function startScanner() {
+  scanner = new Html5Qrcode("reader");
+
+  scanner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 250, height: 150 } },
+    code => {
+      document.getElementById("barcode").value = code;
+      scanner.stop().then(openInventory);
+    },
+    () => {}
+  ).catch(error => {
+    document.getElementById("message").textContent =
+      "Camera error: " + error;
+  });
+}
+
+if (window.isSecureContext && navigator.mediaDevices) {
+  startScanner();
+} else {
+  document.getElementById("message").textContent =
+    "Camera access requires HTTPS.";
+}
+</script>
+
+</body>
+</html>
